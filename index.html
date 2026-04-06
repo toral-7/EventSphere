@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventSphere — CS Dept Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Epilogue:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:   #f3ede2;
+  --paper:   #faf7f2;
+  --ink:     #18140e;
+  --muted:   #7a7168;
+  --rule:    #ccc6bb;
+  --red:     #d63a2a;
+  --red-bg:  #fdf0ee;
+  --lime:    #b8f53c;
+  --blue:    #2a52d6;
+  --blue-bg: #eef1fd;
+  --amber:   #d4820a;
+  --amber-bg:#fdf4e3;
+  --teal:    #0e8a72;
+  --teal-bg: #e8f8f5;
+  --purple:  #7048c8;
+  --purple-bg:#f2eeff;
+  --r: 4px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Epilogue', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+/* NAV */
+nav {
+  background: var(--ink); padding: 0 2.5rem; height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand {
+  font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 700;
+  color: var(--lime); display: flex; align-items: center; gap: 9px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.nav-right { display: flex; align-items: center; gap: 6px; }
+.nav-tab {
+  padding: 6px 15px; border-radius: 3px; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.4);
+  transition: all 0.15s; font-family: 'Epilogue', sans-serif;
+}
+.nav-tab.active { background: var(--lime); color: var(--ink); }
+.nav-tab:hover:not(.active) { color: #fff; }
+.admin-btn {
+  padding: 6px 13px; border-radius: 3px; font-size: 0.75rem; font-weight: 500;
+  cursor: pointer; border: 1px solid rgba(255,255,255,0.15); background: transparent;
+  color: rgba(255,255,255,0.45); transition: all 0.15s; font-family: 'DM Mono', monospace;
+}
+.admin-btn:hover { border-color: var(--lime); color: var(--lime); }
+.admin-btn.on { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* HERO */
+.hero {
+  border-bottom: 2px solid var(--ink); padding: 52px 2.5rem 44px;
+  display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end;
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace; font-size: 0.7rem;
+  color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 7px; margin-bottom: 16px;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif; font-size: clamp(3rem, 5.5vw, 5rem);
+  font-weight: 900; line-height: 0.95; letter-spacing: -2.5px; margin-bottom: 20px;
+}
+.hero h1 em { font-style: italic; font-weight: 300; color: var(--red); }
+.hero-sub {
+  font-size: 0.9rem; color: var(--muted); max-width: 380px; line-height: 1.7;
+  border-left: 3px solid var(--rule); padding-left: 14px;
+}
+.hero-stats { border: 2px solid var(--ink); border-radius: var(--r); overflow: hidden; min-width: 155px; }
+.hstat { padding: 15px 18px; border-bottom: 1px solid var(--rule); }
+.hstat:last-child { border-bottom: none; }
+.hstat-num { font-family: 'Fraunces', serif; font-size: 2.1rem; font-weight: 900; line-height: 1; }
+.hstat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+/* CONTROLS */
+.controls {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 18px 2.5rem; border-bottom: 1px solid var(--rule); background: var(--paper);
+}
+.search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap::after { content:'⌕'; position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:1rem; pointer-events:none; }
+.search-input {
+  width: 100%; background: var(--cream); border: 1.5px solid var(--rule);
+  border-radius: var(--r); padding: 8px 13px 8px 34px;
+  color: var(--ink); font-size: 0.86rem; font-family: 'Epilogue', sans-serif; outline: none; transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--ink); }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 13px; border-radius: 3px; font-size: 0.76rem; font-weight: 600;
+  cursor: pointer; border: 1.5px solid var(--rule); background: var(--cream);
+  color: var(--muted); transition: all 0.15s;
+}
+.chip.active { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+.chip:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
+
+/* SECTION */
+.section { max-width: 1240px; margin: 0 auto; padding: 28px 2.5rem 70px; }
+.sec-hd {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+}
+.sec-title { font-family: 'Fraunces', serif; font-size: 1.05rem; font-weight: 700; }
+.sec-count { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+/* GRID */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
+.card {
+  background: var(--paper); border: 1.5px solid var(--rule);
+  border-radius: var(--r); overflow: hidden; cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  animation: up 0.32s ease both; position: relative;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--ink); }
+@keyframes up { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.ch { padding: 16px 18px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.cat-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.67rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 3px; border: 1.5px solid currentColor;
+}
+.card-n { font-family: 'DM Mono', monospace; font-size: 0.67rem; color: var(--rule); }
+.cb { padding: 0 18px 18px; }
+.ctitle { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.3px; margin-bottom: 7px; }
+.cdesc { font-size: 0.81rem; color: var(--muted); line-height: 1.65; margin-bottom: 14px; display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.cmeta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 13px; }
+.cmeta-i { display: flex; align-items: center; gap: 4px; font-size: 0.73rem; color: var(--muted); }
+.cdiv { border: none; border-top: 1px dashed var(--rule); margin: 0 0 13px; }
+.seat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.seat-lbl { font-size: 0.71rem; color: var(--muted); }
+.seat-n { font-family: 'DM Mono', monospace; font-size: 0.71rem; font-weight: 500; }
+.bar { height: 5px; background: var(--cream); border-radius: 99px; border: 1px solid var(--rule); overflow: hidden; margin-bottom: 13px; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s; }
+.cfoot { display: flex; gap: 7px; }
+.btn-r {
+  flex: 1; padding: 9px; border-radius: var(--r); font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; border: 2px solid var(--ink); background: var(--ink); color: var(--lime);
+  transition: all 0.15s; font-family: 'Epilogue', sans-serif;
+}
+.btn-r:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-r.done { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); cursor: default; }
+.btn-r.done:hover { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+.btn-r.full { background: var(--red-bg); border-color: var(--red); color: var(--red); cursor: not-allowed; opacity: 0.65; }
+.btn-r.full:hover { background: var(--red-bg); }
+.btn-d {
+  padding: 9px 13px; border-radius: var(--r); font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; border: 1.5px solid var(--rule); background: transparent; color: var(--muted); transition: all 0.15s;
+}
+.btn-d:hover { border-color: var(--ink); color: var(--ink); }
+.going-tag { position: absolute; top: 13px; right: 13px; background: var(--teal); color: #fff; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 3px; text-transform: uppercase; display: none; z-index: 2; }
+
+/* OVERLAY */
+.ov {
+  position: fixed; inset: 0; z-index: 200; background: rgba(18,14,8,0.58);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.ov.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 6px;
+  width: 100%; max-width: 510px; max-height: 88vh; overflow-y: auto;
+  transform: translateY(12px) scale(0.98); transition: transform 0.2s; position: relative;
+}
+.ov.open .modal { transform: none; }
+.mclose {
+  position: absolute; top: 12px; right: 12px; z-index: 10;
+  width: 28px; height: 28px; border-radius: 3px; background: var(--cream);
+  border: 1.5px solid var(--rule); color: var(--muted); font-size: 0.85rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.mclose:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.mstrip { height: 9px; }
+.mbody { padding: 26px; }
+.mcat { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+.mtitle { font-family: 'Fraunces', serif; font-size: 1.7rem; font-weight: 900; letter-spacing: -0.7px; line-height: 1.1; margin-bottom: 14px; }
+.mdesc { font-size: 0.86rem; color: var(--muted); line-height: 1.75; margin-bottom: 22px; }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 22px; }
+.mcell { background: var(--cream); border: 1px solid var(--rule); border-radius: var(--r); padding: 11px 13px; }
+.mcell .ll { font-size: 0.64rem; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
+.mcell .vv { font-size: 0.83rem; font-weight: 600; }
+.rsvp-input { width: 100%; background: var(--cream); border: 1.5px solid var(--rule); border-radius: var(--r); padding: 10px 12px; color: var(--ink); font-family: 'Epilogue', sans-serif; font-size: 0.86rem; outline: none; transition: border-color 0.15s; margin-bottom: 9px; }
+.rsvp-input:focus { border-color: var(--ink); }
+.form-subtitle { font-family: 'Fraunces', serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; }
+.btn-confirm { width: 100%; padding: 11px; background: var(--ink); color: var(--lime); border: 2px solid var(--ink); border-radius: var(--r); font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: 'Epilogue', sans-serif; }
+.btn-confirm:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.box-ok { background: var(--teal-bg); border: 1.5px solid var(--teal); border-radius: var(--r); padding: 14px; text-align: center; color: var(--teal); font-weight: 700; font-size: 0.84rem; margin-bottom: 9px; }
+.box-full { background: var(--red-bg); border: 1.5px solid var(--red); border-radius: var(--r); padding: 14px; text-align: center; color: var(--red); font-weight: 700; font-size: 0.84rem; }
+.btn-cancel-reg { width: 100%; padding: 9px; background: transparent; border: 1.5px solid var(--rule); border-radius: var(--r); font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: all 0.15s; font-family: 'Epilogue', sans-serif; }
+.btn-cancel-reg:hover { border-color: var(--red); color: var(--red); }
+
+/* ADMIN */
+#ap { display: none; }
+#ap.on { display: block; }
+.abar {
+  background: var(--ink); color: rgba(255,255,255,0.55);
+  padding: 9px 2.5rem; display: flex; align-items: center; gap: 10px;
+  font-size: 0.75rem; font-family: 'DM Mono', monospace; letter-spacing: 0.5px;
+}
+.abar-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: blink 1.5s ease-in-out infinite; }
+.asec { max-width: 1240px; margin: 0 auto; padding: 28px 2.5rem 70px; }
+.a-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 11px; margin-bottom: 30px; }
+.atile { background: var(--paper); border: 1.5px solid var(--rule); border-radius: var(--r); padding: 18px 20px; transition: border-color 0.15s; }
+.atile:hover { border-color: var(--ink); }
+.atile-num { font-family: 'Fraunces', serif; font-size: 2.4rem; font-weight: 900; line-height: 1; }
+.atile-lbl { font-size: 0.73rem; color: var(--muted); margin-top: 5px; }
+.atile-line { height: 3px; border-radius: 99px; margin-top: 13px; opacity: 0.3; }
+.cpanel { background: var(--paper); border: 1.5px solid var(--rule); border-radius: var(--r); overflow: hidden; margin-bottom: 30px; }
+.cpanel-hd { background: var(--ink); color: var(--lime); padding: 13px 22px; font-family: 'Fraunces', serif; font-size: 0.95rem; font-weight: 700; }
+.cpanel-body { padding: 22px; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ff { grid-column: 1/-1; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.flbl { font-size: 0.67rem; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+.fi { background: var(--cream); border: 1.5px solid var(--rule); border-radius: var(--r); padding: 9px 11px; color: var(--ink); font-family: 'Epilogue', sans-serif; font-size: 0.86rem; outline: none; transition: border-color 0.15s; width: 100%; }
+.fi:focus { border-color: var(--ink); }
+textarea.fi { resize: vertical; min-height: 68px; }
+.btn-create { padding: 10px 22px; background: var(--ink); color: var(--lime); border: none; border-radius: var(--r); font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: 'Epilogue', sans-serif; margin-top: 3px; }
+.btn-create:hover { background: var(--red); }
+.a-tbl-hd { font-family: 'Fraunces', serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); display: flex; align-items: center; justify-content: space-between; }
+.arow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--paper); margin-bottom: 7px; transition: border-color 0.15s; }
+.arow:hover { border-color: var(--ink); }
+.arow-line { width: 4px; height: 34px; border-radius: 2px; flex-shrink: 0; }
+.arow-info { flex: 1; min-width: 0; }
+.arow-title { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arow-sub { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+.arow-fill { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.arow-btns { display: flex; gap: 5px; }
+.bs { padding: 5px 11px; border-radius: 3px; font-size: 0.73rem; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: 'Epilogue', sans-serif; }
+.bv { border: 1.5px solid var(--rule); background: var(--cream); color: var(--muted); }
+.bv:hover { border-color: var(--ink); color: var(--ink); }
+.bd { border: 1.5px solid transparent; background: var(--red-bg); color: var(--red); }
+.bd:hover { border-color: var(--red); }
+
+/* REG MODAL */
+.reg-i { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: var(--r); border: 1px solid var(--rule); margin-bottom: 7px; background: var(--cream); font-size: 0.82rem; }
+.reg-av { width: 28px; height: 28px; border-radius: 3px; background: var(--ink); color: var(--lime); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+.reg-name { font-weight: 600; }
+.reg-roll { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 1px; }
+.reg-scroll { max-height: 270px; overflow-y: auto; }
+
+/* LOGIN */
+.login-modal { max-width: 350px !important; }
+.login-body { padding: 34px 28px; }
+.login-title { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 900; margin-bottom: 3px; }
+.login-hint { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-bottom: 26px; }
+
+/* TOAST */
+.twrap { position: fixed; bottom: 22px; right: 22px; z-index: 999; display: flex; flex-direction: column; gap: 7px; }
+.t { background: var(--ink); color: #fff; padding: 11px 15px; border-radius: var(--r); font-size: 0.8rem; display: flex; align-items: center; gap: 7px; animation: tin 0.22s ease; min-width: 200px; font-weight: 500; transition: opacity 0.3s; }
+.t.err { background: var(--red); }
+@keyframes tin { from{transform:translateX(36px);opacity:0} to{transform:translateX(0);opacity:1} }
+.tpip { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); flex-shrink: 0; }
+.t.err .tpip { background: #fff; }
+
+/* CONFETTI */
+.cf { position: fixed; top: -10px; z-index: 9999; width: 7px; height: 11px; border-radius: 2px; opacity: 0; animation: cff 1.9s ease-in forwards; }
+@keyframes cff { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(100vh) rotate(540deg)} }
+
+/* EMPTY */
+.empty { text-align: center; padding: 56px 20px; color: var(--muted); font-size: 0.88rem; }
+.empty strong { display: block; font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+
+/* RESPONSIVE */
+@media (max-width: 760px) {
+  nav,
+  .hero,
+  .controls,
+  .section,
+  .abar,
+  .asec { padding-left: 1.2rem; padding-right: 1.2rem; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-stats { display: flex; }
+  .hstat { flex: 1; border-right: 1px solid var(--rule); border-bottom: none; }
+  .hstat:last-child { border-right: none; }
+  .a-stats { grid-template-columns: 1fr 1fr; }
+  .fgrid { grid-template-columns: 1fr; }
+  .ff { grid-column: 1; }
+}
+@media (max-width: 440px) {
+  .a-stats { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"></span>EventSphere</div>
+  <div class="nav-right">
+    <button class="nav-tab active" onclick="showTab('browse',this)">Browse</button>
+    <button class="nav-tab" onclick="showTab('mine',this)">My RSVPs</button>
+    <button class="admin-btn" id="aBtn" onclick="toggleAdmin()">admin →</button>
+  </div>
+</nav>
+
+<!-- BROWSE -->
+<div id="browseTab">
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">CS Department · AY 2024–25</div>
+      <h1>Find your<br>next <em>big</em> <br>thing.</h1>
+      <p class="hero-sub">Workshops, hackathons, talks & more — for students who want to be in the room.</p>
+    </div>
+    <div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-num" id="hTotal">0</div><div class="hstat-lbl">Events live</div></div>
+        <div class="hstat"><div class="hstat-num" id="hRsvps">0</div><div class="hstat-lbl">My RSVPs</div></div>
+        <div class="hstat"><div class="hstat-num" id="hSeats">0</div><div class="hstat-lbl">Seats open</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" placeholder="Search events…" oninput="render()">
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-hd">
+      <span class="sec-title">Upcoming Events</span>
+      <span class="sec-count" id="eCount">0 events</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<!-- MY RSVPS -->
+<div id="mineTab" style="display:none;">
+  <div style="padding:36px 2.5rem 24px;border-bottom:1px solid var(--rule);">
+    <h2 style="font-family:'Fraunces',serif;font-size:1.9rem;font-weight:900;letter-spacing:-0.8px;">Your RSVPs</h2>
+    <p style="color:var(--muted);font-size:0.86rem;margin-top:5px;">Everything you've signed up for.</p>
+  </div>
+  <div class="section" style="padding-top:24px;"><div id="mineContent"></div></div>
+</div>
+
+<!-- ADMIN -->
+<div id="ap">
+  <div class="abar"></span>ADMIN MODE — changes apply immediately</div>
+  <div class="asec">
+    <div style="font-family:'Fraunces',serif;font-size:1.75rem;font-weight:900;letter-spacing:-0.8px;margin-bottom:24px;">Dashboard</div>
+    <div class="a-stats" id="aStats"></div>
+    <div class="cpanel">
+      <div class="cpanel-hd">+ Create New Event</div>
+      <div class="cpanel-body">
+        <div class="fgrid">
+          <div class="fg ff"><label class="flbl">Event Title *</label><input class="fi" id="f_t" placeholder="e.g. HackSphere 2025"></div>
+          <div class="fg ff"><label class="flbl">Description *</label><textarea class="fi" id="f_d" placeholder="What's this event about?"></textarea></div>
+          <div class="fg"><label class="flbl">Category</label><select class="fi" id="f_c"><option>Hackathon</option><option>Workshop</option><option>Seminar</option><option>Competition</option><option>Social</option><option>Talk</option></select></div>
+          <div class="fg"><label class="flbl">Date & Time *</label><input class="fi" id="f_dt" type="datetime-local"></div>
+          <div class="fg"><label class="flbl">Venue *</label><input class="fi" id="f_v" placeholder="e.g. Seminar Hall A"></div>
+          <div class="fg"><label class="flbl">Seats *</label><input class="fi" id="f_s" type="number" placeholder="e.g. 100" min="1"></div>
+          <div class="fg"><label class="flbl">Duration</label><input class="fi" id="f_du" placeholder="e.g. 3 hours"></div>
+          <div class="fg"><label class="flbl">Organizer</label><input class="fi" id="f_o" placeholder="e.g. Prof. Sharma"></div>
+          <div class="ff"><button class="btn-create" onclick="createEvent()">Create Event →</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="a-tbl-hd">All Events<span style="font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:400;color:var(--muted);" id="aCnt"></span></div>
+    <div id="aList"></div>
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="ov" id="detailOv" onclick="if(event.target===this)close_('detailOv')">
+  <div class="modal"><button class="mclose" onclick="close_('detailOv')">✕</button><div id="detailBody"></div></div>
+</div>
+<!-- REG OVERLAY -->
+<div class="ov" id="regOv" onclick="if(event.target===this)close_('regOv')">
+  <div class="modal" style="max-width:430px;"><button class="mclose" onclick="close_('regOv')">✕</button>
+    <div class="mbody"><div style="font-family:'Fraunces',serif;font-size:1.05rem;font-weight:800;margin-bottom:16px;" id="regTitle"></div><div class="reg-scroll" id="regContent"></div></div>
+  </div>
+</div>
+<!-- LOGIN OVERLAY -->
+<div class="ov" id="loginOv" onclick="if(event.target===this)close_('loginOv')">
+  <div class="modal login-modal" onclick="event.stopPropagation()">
+    <button class="mclose" onclick="close_('loginOv')">✕</button>
+    <div class="login-body">
+      <div class="login-title">Admin Login</div>
+      <div class="login-hint">hint: admin123</div>
+      <input class="rsvp-input" id="pInput" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkPass()">
+      <button class="btn-confirm" style="margin-top:9px;" onclick="checkPass()">Enter Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<div class="twrap" id="tw"></div>
+
+<script>
+const PASS = 'admin123';
+let isAdmin = false;
+
+const CS = {
+  Hackathon:   {c:'#7048c8',bg:'#f2eeff',bar:'#7048c8'},
+  Workshop:    {c:'#0e8a72',bg:'#e8f8f5',bar:'#0e8a72'},
+  Seminar:     {c:'#d63a2a',bg:'#fdf0ee',bar:'#d63a2a'},
+  Competition: {c:'#d4820a',bg:'#fdf4e3',bar:'#d4820a'},
+  Social:      {c:'#2a52d6',bg:'#eef1fd',bar:'#2a52d6'},
+  Talk:        {c:'#5a7a00',bg:'#f2fde0',bar:'#8ab800'},
+};
+
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const ss=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const gev=()=>ls('ev',defev());
+const sev=v=>ss('ev',v);
+const gmy=()=>ls('my',[]);
+const smy=v=>ss('my',v);
+
+function defev(){return[
+  {id:'e1',title:'HackSphere 2025',desc:'36-hour hackathon open to all CS students. Build, break, and ship. Cash prizes worth ₹50,000 and swag for all participants.',cat:'Hackathon',date:'2025-03-15T09:00',venue:'CS Block Lab',seats:80,regs:[],dur:'36 hours',org:'CS Club'},
+  {id:'e2',title:'Machine Learning Bootcamp',desc:'Hands-on ML workshop covering neural networks, scikit-learn, and real-world datasets. Bring your laptop — we start from scratch.',cat:'Workshop',date:'2025-03-20T10:00',venue:'Seminar Hall B',seats:50,regs:[],dur:'6 hours',org:'Prof. Mehra'},
+  {id:'e3',title:'Open Source Contribution Day',desc:'Contribute to real projects, get PRs merged, earn badges, and network with industry mentors and senior students.',cat:'Social',date:'2025-03-25T11:00',venue:'Computer Lab 3',seats:40,regs:[],dur:'4 hours',org:'FOSS Club'},
+  {id:'e4',title:'CP Contest — Round 5',desc:'Monthly competitive programming showdown. 8 problems, 2.5 hours, Codeforces-style. Top 3 win Amazon gift cards.',cat:'Competition',date:'2025-04-02T14:00',venue:'Online + Lab 1',seats:120,regs:[],dur:'2.5 hours',org:'CodeCell'},
+  {id:'e5',title:'Cloud & DevOps Talk',desc:'AWS engineer talks cloud-native architectures, CI/CD pipelines, and what it actually takes to land a job in infra.',cat:'Talk',date:'2025-04-05T16:00',venue:'Auditorium',seats:200,regs:[],dur:'2 hours',org:'IEEE Student Branch'},
+  {id:'e6',title:'Cyber Security Seminar',desc:'Ethical hacking, CTF strategies, and secure coding with live demos on real vulnerabilities. Bring curiosity.',cat:'Seminar',date:'2025-04-10T10:00',venue:'Seminar Hall A',seats:60,regs:[],dur:'3 hours',org:'CyberSec Club'},
+];}
+
+function fd(s){
+  if(!s)return'';
+  const d=new Date(s);
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+}
+
+function render(){
+  const evs=gev(),my=gmy();
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const chip=document.querySelector('.chip.active');
+  const cat=chip?chip.dataset.cat:'All';
+  let list=evs.filter(e=>(!q||e.title.toLowerCase().includes(q)||e.desc.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q))&&(cat==='All'||e.cat===cat));
+  document.getElementById('eCount').textContent=list.length+' event'+(list.length!==1?'s':'');
+  const g=document.getElementById('grid');
+  if(!list.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1;"><strong>Nothing here.</strong>Try a different search or filter.</div>`;updateHero();return;}
+  g.innerHTML=list.map((ev,i)=>{
+    const st=CS[ev.cat]||CS.Talk;
+    const filled=ev.regs.length,total=ev.seats;
+    const pct=Math.min(100,Math.round((filled/total)*100));
+    const mine=my.includes(ev.id),full=filled>=total&&!mine;
+    const bc=pct>85?'#d63a2a':pct>60?'#d4820a':'#0e8a72';
+    let bc2='',bt='';
+    if(mine){bc2='done';bt='✓ You\'re going';}
+    else if(full){bc2='full';bt='Fully booked';}
+    else{bt='RSVP →';}
+    return`<div class="card" style="animation-delay:${i*.04}s" onclick="openDet('${ev.id}')">
+      ${mine?'<div class="going-tag" style="display:block;">Going ✓</div>':''}
+      <div class="ch">
+        <span class="cat-tag" style="color:${st.c};border-color:${st.c};background:${st.bg};"> ${ev.cat}</span>
+        <span class="card-n">#${String(i+1).padStart(2,'0')}</span>
+      </div>
+      <div class="cb">
+        <div class="ctitle">${ev.title}</div>
+        <div class="cdesc">${ev.desc}</div>
+        <div class="cmeta">
+          <span class="cmeta-i"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${fd(ev.date)}</span>
+          <span class="cmeta-i"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${ev.venue}</span>
+        </div>
+        <hr class="cdiv">
+        <div class="seat-row"><span class="seat-lbl">${filled} of ${total} registered</span><span class="seat-n" style="color:${bc}">${total-filled} left</span></div>
+        <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${bc}"></div></div>
+        <div class="cfoot" onclick="event.stopPropagation()">
+          <button class="btn-r ${bc2}" onclick="handleR('${ev.id}')">${bt}</button>
+          <button class="btn-d" onclick="openDet('${ev.id}')">Details</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateHero();
+}
+
+function updateHero(){
+  const evs=gev(),my=gmy();
+  document.getElementById('hTotal').textContent=evs.length;
+  document.getElementById('hRsvps').textContent=my.length;
+  document.getElementById('hSeats').textContent=evs.reduce((a,e)=>a+Math.max(0,e.seats-e.regs.length),0);
+}
+
+function renderChips(){
+  const cats=['All','Hackathon','Workshop','Seminar','Competition','Social','Talk'];
+  document.getElementById('chips').innerHTML=cats.map((c,i)=>`<button class="chip${i===0?' active':''}" data-cat="${c}" onclick="selChip(this)">${c}</button>`).join('');
+}
+function selChip(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');render();}
+
+function openDet(id){
+  const evs=gev(),my=gmy();
+  const ev=evs.find(e=>e.id===id);if(!ev)return;
+  const st=CS[ev.cat]||CS.Talk;
+  const filled=ev.regs.length,total=ev.seats,pct=Math.min(100,Math.round((filled/total)*100));
+  const mine=my.includes(id),full=filled>=total&&!mine;
+  const bc=pct>85?'#d63a2a':pct>60?'#d4820a':'#0e8a72';
+  let action='';
+  if(mine){
+    action=`<div class="box-ok">✓ You're registered for this event!</div><button class="btn-cancel-reg" onclick="cancelR('${id}')">Cancel my registration</button>`;
+  }else if(full){
+    action=`<div class="box-full">This event is fully booked.</div>`;
+  }else{
+    action=`<div class="form-subtitle">Register for this event</div>
+      <input class="rsvp-input" id="r_n" placeholder="Full Name"><input class="rsvp-input" id="r_r" placeholder="Roll Number"><input class="rsvp-input" id="r_e" placeholder="College Email (optional)">
+      <button class="btn-confirm" onclick="submitR('${id}')">Confirm RSVP →</button>`;
+  }
+  document.getElementById('detailBody').innerHTML=`
+    <div class="mstrip" style="background:${st.c}"></div>
+    <div class="mbody">
+      <div class="mcat" style="color:${st.c};"> <span>${ev.cat}</span></div>
+      <div class="mtitle">${ev.title}</div>
+      <p class="mdesc">${ev.desc}</p>
+      <div class="mgrid">
+        <div class="mcell"><div class="ll">Date & Time</div><div class="vv">${fd(ev.date)}</div></div>
+        <div class="mcell"><div class="ll">Venue</div><div class="vv">${ev.venue}</div></div>
+        <div class="mcell"><div class="ll">Duration</div><div class="vv">${ev.dur||'TBD'}</div></div>
+        <div class="mcell"><div class="ll">Organizer</div><div class="vv">${ev.org||'CS Dept'}</div></div>
+      </div>
+      <div class="seat-row" style="margin-bottom:6px;"><span class="seat-lbl">${filled} / ${total} seats filled</span><span class="seat-n" style="color:${bc}">${total-filled} open</span></div>
+      <div class="bar" style="height:5px;margin-bottom:22px;"><div class="bar-fill" style="width:${pct}%;background:${bc}"></div></div>
+      ${action}
+    </div>`;
+  open_('detailOv');
+}
+
+function handleR(id){const my=gmy();if(my.includes(id))return;const evs=gev();const ev=evs.find(e=>e.id===id);if(!ev||ev.regs.length>=ev.seats)return;openDet(id);}
+
+function submitR(id){
+  const name=document.getElementById('r_n')?.value.trim();
+  const roll=document.getElementById('r_r')?.value.trim();
+  const email=document.getElementById('r_e')?.value.trim();
+  if(!name||!roll){toast('Fill in your name and roll number',true);return;}
+  const evs=gev();const idx=evs.findIndex(e=>e.id===id);if(idx===-1)return;
+  if(evs[idx].regs.length>=evs[idx].seats){toast('Event is full!',true);return;}
+  evs[idx].regs.push({name,roll,email,t:new Date().toISOString()});
+  sev(evs);const my=gmy();my.push(id);smy(my);
+  close_('detailOv');render();renderAdmin();
+  toast(`RSVP confirmed — see you at "${evs[idx].title}"!`);
+  confetti();
+}
+
+function cancelR(id){
+  const roll=prompt('Enter your roll number to cancel:');if(!roll)return;
+  const evs=gev();const idx=evs.findIndex(e=>e.id===id);
+  if(idx!==-1){const b=evs[idx].regs.length;evs[idx].regs=evs[idx].regs.filter(r=>r.roll!==roll);if(evs[idx].regs.length===b){toast('Roll number not found',true);return;}sev(evs);}
+  smy(gmy().filter(r=>r!==id));
+  close_('detailOv');render();renderAdmin();
+  toast('Registration cancelled');
+}
+
+function renderMine(){
+  const evs=gev(),my=gmy(),list=evs.filter(e=>my.includes(e.id));
+  const el=document.getElementById('mineContent');
+  if(!list.length){el.innerHTML=`<div class="empty"><strong>Nothing yet.</strong>Head to Browse and sign up for something.</div>`;return;}
+  el.innerHTML=`<div class="grid">${list.map((ev,i)=>{const st=CS[ev.cat]||CS.Talk;return`<div class="card" style="animation-delay:${i*.04}s;cursor:default;"><div class="going-tag" style="display:block;">Going ✓</div><div class="ch"><span class="cat-tag" style="color:${st.c};border-color:${st.c};background:${st.bg};"> ${ev.cat}</span></div><div class="cb"><div class="ctitle">${ev.title}</div><div class="cdesc">${ev.desc}</div><div class="cmeta"><span class="cmeta-i"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${fd(ev.date)}</span><span class="cmeta-i"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${ev.venue}</span></div><div style="padding:9px 11px;background:var(--teal-bg);border:1px solid var(--teal);border-radius:var(--r);font-size:0.78rem;color:var(--teal);font-weight:600;text-align:center;">You're registered ✓</div></div></div>`;}).join('')}</div>`;
+}
+
+function toggleAdmin(){if(isAdmin){logoutAdmin();return;}open_('loginOv');setTimeout(()=>document.getElementById('pInput').focus(),220);}
+function checkPass(){
+  if(document.getElementById('pInput').value===PASS){
+    isAdmin=true;close_('loginOv');document.getElementById('pInput').value='';
+    document.getElementById('ap').classList.add('on');
+    const b=document.getElementById('aBtn');b.classList.add('on');b.textContent='✕ exit admin';
+    renderAdmin();document.getElementById('ap').scrollIntoView({behavior:'smooth'});
+    toast('Admin access granted');
+  }else{toast('Wrong password',true);document.getElementById('pInput').value='';}
+}
+function logoutAdmin(){
+  isAdmin=false;document.getElementById('ap').classList.remove('on');
+  const b=document.getElementById('aBtn');b.classList.remove('on');b.textContent='admin →';
+  toast('Logged out');
+}
+function renderAdmin(){
+  if(!isAdmin)return;
+  const evs=gev();
+  const totalR=evs.reduce((a,e)=>a+e.regs.length,0);
+  const totalS=evs.reduce((a,e)=>a+e.seats,0);
+  const full=evs.filter(e=>e.regs.length>=e.seats).length;
+  document.getElementById('aStats').innerHTML=[
+    ['Events',evs.length,'#d63a2a'],
+    ['Registrations',totalR,'#7048c8'],
+    ['Seats left',totalS-totalR,'#0e8a72'],
+    ['Full events',full,'#d4820a'],
+  ].map(([l,n,c])=>`<div class="atile"><div class="atile-num">${n}</div><div class="atile-lbl">${l}</div><div class="atile-line" style="background:${c}"></div></div>`).join('');
+  document.getElementById('aCnt').textContent=evs.length+' total';
+  document.getElementById('aList').innerHTML=evs.length?evs.map(ev=>{
+    const st=CS[ev.cat]||CS.Talk;
+    const pct=Math.min(100,Math.round((ev.regs.length/ev.seats)*100));
+    const c=pct>85?'#d63a2a':pct>60?'#d4820a':'#0e8a72';
+    return`<div class="arow"><div class="arow-line" style="background:${st.c}"></div><div class="arow-info"><div class="arow-title">${ev.title}</div><div class="arow-sub">${ev.cat} · ${fd(ev.date)} · ${ev.venue}</div></div><div class="arow-fill"><span style="color:${c};font-weight:600">${pct}%</span> &nbsp;${ev.regs.length}/${ev.seats}</div><div class="arow-btns"><button class="bs bv" onclick="viewRegs('${ev.id}')">Registrations</button><button class="bs bd" onclick="delEv('${ev.id}')">Delete</button></div></div>`;
+  }).join(''):`<div class="empty"><strong>No events yet.</strong></div>`;
+}
+function createEvent(){
+  const t=document.getElementById('f_t').value.trim(),d=document.getElementById('f_d').value.trim(),c=document.getElementById('f_c').value,dt=document.getElementById('f_dt').value,v=document.getElementById('f_v').value.trim(),s=parseInt(document.getElementById('f_s').value),du=document.getElementById('f_du').value.trim(),o=document.getElementById('f_o').value.trim();
+  if(!t||!d||!dt||!v||!s){toast('Fill all required (*) fields',true);return;}
+  const evs=gev();evs.push({id:'e'+Date.now(),title:t,desc:d,cat:c,date:dt,venue:v,seats:s,dur:du||'TBD',org:o||'CS Dept',regs:[]});
+  sev(evs);render();renderAdmin();
+  ['f_t','f_d','f_dt','f_v','f_s','f_du','f_o'].forEach(i=>document.getElementById(i).value='');
+  toast(`"${t}" is live!`);
+}
+function delEv(id){
+  const evs=gev(),ev=evs.find(e=>e.id===id);
+  if(!confirm(`Delete "${ev?.title}"?`))return;
+  sev(evs.filter(e=>e.id!==id));smy(gmy().filter(r=>r!==id));
+  render();renderAdmin();toast(`"${ev?.title}" deleted`,true);
+}
+function viewRegs(id){
+  const ev=gev().find(e=>e.id===id);if(!ev)return;
+  document.getElementById('regTitle').textContent=`${ev.regs.length} registered — ${ev.title}`;
+  document.getElementById('regContent').innerHTML=ev.regs.length
+    ?ev.regs.map(r=>`<div class="reg-i"><div class="reg-av">${r.name.charAt(0).toUpperCase()}</div><div><div class="reg-name">${r.name}</div><div class="reg-roll">${r.roll}${r.email?' · '+r.email:''}</div></div></div>`).join('')
+    :`<div class="empty"><strong>No registrations yet.</strong></div>`;
+  open_('regOv');
+}
+
+function showTab(tab,el){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('browseTab').style.display=tab==='browse'?'':'none';
+  document.getElementById('mineTab').style.display=tab==='mine'?'':'none';
+  if(tab==='mine')renderMine();
+}
+
+function open_(id){document.getElementById(id).classList.add('open');}
+function close_(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['detailOv','loginOv','regOv'].forEach(close_);});
+
+function toast(msg,err=false){
+  const w=document.getElementById('tw');const t=document.createElement('div');
+  t.className='t'+(err?' err':'');t.innerHTML=`<span class="tpip"></span>${msg}`;
+  w.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},3000);
+}
+
+function confetti(){
+  const cols=['#d63a2a','#7048c8','#d4820a','#0e8a72','#2a52d6','#b8f53c','#18140e'];
+  for(let i=0;i<44;i++){const el=document.createElement('div');el.className='cf';el.style.cssText=`left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${1.3+Math.random()*.9}s;animation-delay:${Math.random()*.4}s`;document.body.appendChild(el);setTimeout(()=>el.remove(),2500);}
+}
+
+renderChips();
+render();
+</script>
+</body>
+</html>
