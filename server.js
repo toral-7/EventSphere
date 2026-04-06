@@ -1,4 +1,3 @@
-// EventSphere — Simple Node.js Server
 // Run: node server.js  →  open http://localhost:3000
 
 const http = require('http');

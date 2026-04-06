@@ -309,7 +309,7 @@ textarea.fi { resize: vertical; min-height: 68px; }
 <div id="browseTab">
   <div class="hero">
     <div>
-      <div class="hero-eyebrow">CS Department · AY 2024–25</div>
+      <div class="hero-eyebrow">CS Department · AY 2025–26</div>
       <h1>Find your<br>next <em>big</em> <br>thing.</h1>
       <p class="hero-sub">Workshops, hackathons, talks & more — for students who want to be in the room.</p>
     </div>
@@ -600,6 +600,12 @@ function createEvent(){
   if(!t||!d||!dt||!v||!s){toast('Fill all required (*) fields',true);return;}
   const evs=gev();evs.push({id:'e'+Date.now(),title:t,desc:d,cat:c,date:dt,venue:v,seats:s,dur:du||'TBD',org:o||'CS Dept',regs:[]});
   sev(evs);render();renderAdmin();
+  function sev(evs) {
+    localStorage.setItem('events', JSON.stringify(evs));
+  }
+  function gev() {
+    return JSON.parse(localStorage.getItem('events') || '[]');
+  }
   ['f_t','f_d','f_dt','f_v','f_s','f_du','f_o'].forEach(i=>document.getElementById(i).value='');
   toast(`"${t}" is live!`);
 }
