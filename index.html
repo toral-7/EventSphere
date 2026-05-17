@@ -365,7 +365,7 @@ textarea.fi { resize: vertical; min-height: 68px; }
           <div class="fg"><label class="flbl">Seats *</label><input class="fi" id="f_s" type="number" placeholder="e.g. 100" min="1"></div>
           <div class="fg"><label class="flbl">Duration</label><input class="fi" id="f_du" placeholder="e.g. 3 hours"></div>
           <div class="fg"><label class="flbl">Organizer</label><input class="fi" id="f_o" placeholder="e.g. Prof. Sharma"></div>
-          <div class="ff"><button class="btn-create" onclick="createEvent()">Create Event →</button></div>
+          <div class="ff"><button class="btn-create" onclick="submitNewEvent()">Create Event →</button></div>
         </div>
       </div>
     </div>
@@ -595,17 +595,11 @@ function renderAdmin(){
     return`<div class="arow"><div class="arow-line" style="background:${st.c}"></div><div class="arow-info"><div class="arow-title">${ev.title}</div><div class="arow-sub">${ev.cat} · ${fd(ev.date)} · ${ev.venue}</div></div><div class="arow-fill"><span style="color:${c};font-weight:600">${pct}%</span> &nbsp;${ev.regs.length}/${ev.seats}</div><div class="arow-btns"><button class="bs bv" onclick="viewRegs('${ev.id}')">Registrations</button><button class="bs bd" onclick="delEv('${ev.id}')">Delete</button></div></div>`;
   }).join(''):`<div class="empty"><strong>No events yet.</strong></div>`;
 }
-function createEvent(){
+function submitNewEvent(){
   const t=document.getElementById('f_t').value.trim(),d=document.getElementById('f_d').value.trim(),c=document.getElementById('f_c').value,dt=document.getElementById('f_dt').value,v=document.getElementById('f_v').value.trim(),s=parseInt(document.getElementById('f_s').value),du=document.getElementById('f_du').value.trim(),o=document.getElementById('f_o').value.trim();
   if(!t||!d||!dt||!v||!s){toast('Fill all required (*) fields',true);return;}
   const evs=gev();evs.push({id:'e'+Date.now(),title:t,desc:d,cat:c,date:dt,venue:v,seats:s,dur:du||'TBD',org:o||'CS Dept',regs:[]});
   sev(evs);render();renderAdmin();
-  function sev(evs) {
-    localStorage.setItem('events', JSON.stringify(evs));
-  }
-  function gev() {
-    return JSON.parse(localStorage.getItem('events') || '[]');
-  }
   ['f_t','f_d','f_dt','f_v','f_s','f_du','f_o'].forEach(i=>document.getElementById(i).value='');
   toast(`"${t}" is live!`);
 }
